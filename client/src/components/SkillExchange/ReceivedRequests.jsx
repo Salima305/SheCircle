@@ -1,0 +1,103 @@
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import api from "../../api/axios";
+import socket from "../../sockets";
+import { Wrench, MessageSquare, Check, X } from "lucide-react";
+
+function ReceivedRequests({ communityId, onUpdate }) {
+  const [requests, setRequests] = useState([]);
+
+  const fetchReceivedRequests = async () => {
+    try {
+      const res = await api.get("/skills/requests", {
+        params: { type: "received", communityId },
+      });
+      setRequests(res.data.data);
+    } catch (error) {
+      toast.error(error.response?.data?.message);
+    }
+  };
+
+  useEffect(() => {
+    fetchReceivedRequests();
+  }, [communityId]);
+
+  useEffect(() => {
+    const handleNewRequest = () => {
+      toast.info("You received a new skill help request.");
+      fetchReceivedRequests();
+    };
+    socket.on("skill_request_received", handleNewRequest);
+    return () => socket.off("skill_request_received", handleNewRequest);
+  }, [communityId]);
+
+  const handleRespond = async (requestId, status) => {
+    try {
+      await api.put(`/skills/requests/${requestId}`, { status });
+      toast.success(`Request ${status} successfully`);
+      fetchReceivedRequests();
+      onUpdate?.();
+    } catch (error) {
+      toast.error(error.response?.data?.message);
+    }
+  };
+
+  const pendingOnly = requests.filter((r) => r.status === "pending");
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#C9D6CD] p-6 shadow-sm">
+      <h2 className="text-xl font-semibold text-[#1A2421] mb-6">
+        Help Requests Received
+      </h2>
+
+      {pendingOnly.length === 0 ? (
+        <div className="text-center py-10 text-gray-500">
+          No pending requests right now.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {pendingOnly.map((req) => (
+            <div
+              key={req._id}
+              className="border border-[#C9D6CD] rounded-xl p-5 flex justify-between items-center"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <Wrench className="w-4 h-4 text-[#1F4B43]" />
+                  <span className="font-semibold text-[#1A2421]">
+                    {req.requesterId.name}
+                  </span>
+                  <span className="text-sm text-gray-400">
+                    wants help with {req.skill}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 mt-2">
+                  <MessageSquare className="w-4 h-4 text-gray-500" />
+                  <p className="text-sm text-gray-500">{req.message}</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleRespond(req._id, "accepted")}
+                  className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34]"
+                >
+                  <Check className="w-4 h-4" />
+                  Accept
+                </button>
+                <button
+                  onClick={() => handleRespond(req._id, "declined")}
+                  className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
+                >
+                  <X className="w-4 h-4" />
+                  Decline
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default ReceivedRequests;

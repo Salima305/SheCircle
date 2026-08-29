@@ -1,0 +1,87 @@
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import api from "../../api/axios";
+import socket from "../../sockets";
+import { Wrench, Clock, CheckCircle2, XCircle } from "lucide-react";
+
+const statusStyles = {
+  pending: "bg-yellow-100 text-yellow-700",
+  accepted: "bg-green-100 text-green-700",
+  declined: "bg-red-100 text-red-700",
+};
+
+const statusIcons = {
+  pending: Clock,
+  accepted: CheckCircle2,
+  declined: XCircle,
+};
+
+function SentRequests({ communityId, refreshTrigger }) {
+  const [requests, setRequests] = useState([]);
+
+  const fetchSentRequests = async () => {
+    try {
+      const res = await api.get("/skills/requests", {
+        params: { type: "sent", communityId },
+      });
+      setRequests(res.data.data);
+    } catch (error) {
+      toast.error(error.response?.data?.message);
+    }
+  };
+
+  useEffect(() => {
+    fetchSentRequests();
+  }, [communityId, refreshTrigger]);
+
+  useEffect(() => {
+    const handleUpdate = (data) => {
+      toast.info(`Your request was ${data.status}.`);
+      fetchSentRequests();
+    };
+    socket.on("skill_request_updated", handleUpdate);
+    return () => socket.off("skill_request_updated", handleUpdate);
+  }, [communityId]);
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#C9D6CD] p-6 shadow-sm">
+      <h2 className="text-xl font-semibold text-[#1A2421] mb-6">My Requests</h2>
+
+      {requests.length === 0 ? (
+        <div className="text-center py-10 text-gray-500">
+          You haven't requested help yet.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {requests.map((req) => {
+            const StatusIcon = statusIcons[req.status];
+            return (
+              <div
+                key={req._id}
+                className="border border-[#C9D6CD] rounded-xl p-5 flex justify-between items-center"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Wrench className="w-4 h-4 text-[#1F4B43]" />
+                    <span className="font-semibold text-[#1A2421]">
+                      {req.skill}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-500 mt-1">{req.message}</p>
+                </div>
+                <span
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${statusStyles[req.status]}`}
+                >
+                  <StatusIcon className="w-4 h-4" />
+                  {req.status}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default SentRequests;
