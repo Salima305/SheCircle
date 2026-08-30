@@ -1,12 +1,22 @@
 import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
+import useCommunityRole from "../hooks/useCommunityRole";
 
 function ProtectedRoute({ children, adminOnly = false }) {
-  const { isAuthenticated, role } = useSelector((state) => state.auth);
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { communityId } = useParams();
+
+  const communityRole = useCommunityRole(communityId);
 
   if (!isAuthenticated) return <Navigate to="/login" />;
-  if (adminOnly && role !== "admin" && role !== "superadmin")
-    return <Navigate to="/profile" />;
+
+  if (adminOnly) {
+    if (!communityRole) return null;
+
+    if (communityRole !== "admin") {
+      return <Navigate to="/profile" />;
+    }
+  }
 
   return children;
 }
