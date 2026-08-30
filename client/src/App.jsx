@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/sidebar";
@@ -35,6 +35,15 @@ function App() {
         <div className="flex-1">
           <Breadcrumb />
           <Routes>
+            <Route
+              path="/"
+              element={
+                <Navigate
+                  to={isAuthenticated ? "/communities" : "/login"}
+                  replace
+                />
+              }
+            />
             <Route
               path="/register"
               element={
