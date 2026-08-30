@@ -44,7 +44,12 @@ function BrowseSkills({ communityId }) {
       setActiveCard(null);
       setMessage("");
     } catch (error) {
-      toast.error(error.response?.data?.message);
+      console.error("Failed to send help request:", error);
+
+      toast.error(
+        error.response?.data?.message ||
+          "This help request could not be sent. You may have already requested help for this skill.",
+      );
     }
   };
 

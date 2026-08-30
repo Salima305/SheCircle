@@ -34,8 +34,25 @@ function Chat() {
   const { communityId } = useParams();
 
   useEffect(() => {
+    if (!communityId) return;
+
+    const savedMemberId = sessionStorage.getItem(
+      `shecircle_chat_${communityId}`,
+    );
+
+    if (savedMemberId) {
+      setSelectedMemberId(savedMemberId);
+      setMobileView("chat");
+    } else {
+      setSelectedMemberId(null);
+      setMobileView("list");
+    }
+  }, [communityId]);
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
   useEffect(() => {
     const fetchCommunity = async () => {
       try {
@@ -50,6 +67,8 @@ function Chat() {
   }, [communityId, token]);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchMessages = async () => {
       try {
         const url = selectedMemberId
@@ -57,13 +76,24 @@ function Chat() {
           : `/chat/community/${communityId}`;
 
         const response = await api.get(url);
-        setMessages(response.data.data || []);
+
+        if (!cancelled) {
+          setMessages(response.data.data || []);
+        }
       } catch (error) {
-        console.error("Could not load messages", error);
+        if (!cancelled) {
+          console.error("Could not load messages", error);
+        }
       }
     };
 
-    if (token && communityId) fetchMessages();
+    if (token && communityId) {
+      fetchMessages();
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [communityId, selectedMemberId, token]);
 
   useEffect(() => {
@@ -142,6 +172,12 @@ function Chat() {
   const selectChat = (memberId) => {
     setSelectedMemberId(memberId);
     setMobileView("chat");
+
+    if (memberId) {
+      sessionStorage.setItem(`shecircle_chat_${communityId}`, memberId);
+    } else {
+      sessionStorage.removeItem(`shecircle_chat_${communityId}`);
+    }
   };
 
   const sendMessage = () => {
