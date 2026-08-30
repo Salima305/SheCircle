@@ -64,6 +64,18 @@ function useBreadcrumbs() {
     fetchResourceName();
   }, [module, resourceId]);
 
+  if (location.pathname === "/profile") {
+    return [{ label: "Profile" }];
+  }
+
+  if (location.pathname === "/my-communities") {
+    return [{ label: "My Communities" }];
+  }
+
+  if (location.pathname === "/superadmin") {
+    return [{ label: "Admin Panel" }];
+  }
+
   const breadcrumbs = [
     {
       label: "Communities",
