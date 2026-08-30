@@ -32,6 +32,16 @@ function MyCommunities() {
     try {
       await api.post("/community/create", form);
       setMessage("Community created successfully!");
+
+      setForm({
+        name: "",
+        area: "",
+        description: "",
+      });
+      fetchMyCommunities();
+      setTimeout(() => {
+        setMessage("");
+      }, 3000);
     } catch (err) {
       setMessage(err.response?.data?.message || "Failed.");
     }
