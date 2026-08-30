@@ -50,6 +50,23 @@ const requestHelp = async ({
   skill,
   message,
 }) => {
+  const existingRequest = await SkillExchange.findOne({
+    requesterId,
+    receiverId,
+    communityId,
+    status: "pending",
+    skill: {
+      $regex: `^${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+      $options: "i",
+    },
+  });
+
+  if (existingRequest) {
+    throw new Error(
+      "You have already requested help for this skill in this community.",
+    );
+  }
+
   const request = await SkillExchange.create({
     requesterId,
     receiverId,
