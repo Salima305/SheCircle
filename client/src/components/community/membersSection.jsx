@@ -1,4 +1,4 @@
-import MemberCard from "./MemberCard";
+import MemberCard from "./memberCard";
 
 function MembersSection({ members }) {
   return (

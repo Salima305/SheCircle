@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/axios";
-import CommunityHeader from "../components/community/CommunityHeaders";
+import CommunityHeader from "../components/community/communityHeaders";
 
 import MembersSection from "../components/community/membersSection";
-import FeaturesGrid from "../components/community/FeaturesGrid";
+import FeaturesGrid from "../components/community/featuresGrid";
 
 function CommunityDetails() {
   const { communityId } = useParams();

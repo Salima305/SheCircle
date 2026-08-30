@@ -8,7 +8,7 @@ import {
   Sparkles,
   UserPlus,
 } from "lucide-react";
-import FeatureCard from "./FeatureCard";
+import FeatureCard from "./featureCard";
 
 function FeaturesGrid({ communityId }) {
   const navigate = useNavigate();
