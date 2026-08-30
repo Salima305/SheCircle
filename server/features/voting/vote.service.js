@@ -10,21 +10,35 @@ const createVote = async ({
   expiresAt,
 }) => {
   const community = await Community.findById(communityId);
+
+  if (!community) {
+    throw new Error("Community not found.");
+  }
+
   if (community.adminId.toString() !== createdBy.toString()) {
     throw new Error("You are not authorized to create a poll.");
   }
 
+  const existingVote = await Vote.findOne({
+    communityId,
+    question: question.trim(),
+  });
+
+  if (existingVote) {
+    throw new Error("A poll with this question already exists.");
+  }
+
   const formattedOptions = options.map((option) => ({
-    text: option,
+    text: option.trim(),
     votes: 0,
   }));
 
   const vote = await Vote.create({
     communityId,
-    question,
+    question: question.trim(),
     options: formattedOptions,
     createdBy,
-    expiresAt,
+    expiresAt: expiresAt || null,
   });
 
   return vote;

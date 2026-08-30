@@ -30,6 +30,7 @@ function Voting() {
   const [expiresAt, setExpiresAt] = useState("");
   const [activeTab, setActiveTab] = useState("running");
   const [search, setSearch] = useState("");
+  const [isCreatingPoll, setIsCreatingPoll] = useState(false);
   const { communityId } = useParams();
   const { userId } = useSelector((state) => state.auth);
 
@@ -82,26 +83,41 @@ function Voting() {
   };
 
   const handleCreatePoll = async () => {
+    if (isCreatingPoll) return;
+
     if (question.trim() === "") {
       toast.error("Please enter a question.");
       return;
     }
+
     if (options.some((opt) => opt.trim() === "")) {
       toast.error("Please fill in all options.");
       return;
     }
+
     try {
+      setIsCreatingPoll(true);
+
       await api.post(`/communities/${communityId}/polls`, {
-        question,
-        options,
+        question: question.trim(),
+        options: options.map((option) => option.trim()),
         expiresAt,
       });
-      fetchPolls();
-      setShowCreatePoll(false);
+
+      toast.success("Poll created successfully.");
+
       setQuestion("");
       setOptions(["", ""]);
+      setExpiresAt("");
+      setShowCreatePoll(false);
+
+      await fetchPolls();
     } catch (error) {
-      toast.error(error.response?.data?.message || "Something went wrong");
+      console.error("Failed to create poll:", error);
+
+      toast.error(error.response?.data?.message || "Failed to create poll");
+    } finally {
+      setIsCreatingPoll(false);
     }
   };
 
@@ -152,7 +168,14 @@ function Voting() {
             ))}
             <div className="flex justify-end gap-3">
               <button onClick={addOption}>+ Add Option</button>
-              <button onClick={handleCreatePoll}>Create Poll</button>
+              <button
+                type="button"
+                onClick={handleCreatePoll}
+                disabled={isCreatingPoll}
+                className="bg-[#1F4B43] text-white px-5 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isCreatingPoll ? "Creating..." : "Create Poll"}
+              </button>
             </div>
           </div>
         )}
