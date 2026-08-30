@@ -7,7 +7,7 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
 import MyCommunities from "./pages/myCommunities";
-import Members from "./pages/Members";
+import Members from "./pages/members";
 import JoinRequests from "./pages/JoinRequests";
 import SuperAdmin from "./pages/superAdmin";
 
