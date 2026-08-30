@@ -1,8 +1,8 @@
 import { useParams } from "react-router-dom";
-import AddSkillForm from "../components/skillExchange/AddSkillForm";
-import BrowseSkills from "../components/skillExchange/BrowseSkills";
-import SentRequests from "../components/skillExchange/SentRequests";
-import ReceivedRequests from "../components/skillExchange/ReceivedRequests";
+import AddSkillForm from "../components/SkillExchange/AddSkillForm";
+import BrowseSkills from "../components/SkillExchange/BrowseSkills";
+import SentRequests from "../components/SkillExchange/SentRequests";
+import ReceivedRequests from "../components/SkillExchange/ReceivedRequests";
 import { useState } from "react";
 
 function SkillExchangeDashboard() {
