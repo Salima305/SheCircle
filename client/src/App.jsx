@@ -9,7 +9,7 @@ import Profile from "./pages/Profile";
 import MyCommunities from "./pages/myCommunities";
 import Members from "./pages/Members";
 import JoinRequests from "./pages/JoinRequests";
-import SuperAdmin from "./pages/SuperAdmin";
+import SuperAdmin from "./pages/superAdmin";
 
 import Chat from "./pages/chat";
 import CommunityDetails from "./pages/CommunityDetails";
