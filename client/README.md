@@ -1,16 +1,77 @@
-# React + Vite
+# SheCircle 🌸
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A real-time digital collaboration platform for women's self-help groups.
 
-Currently, two official plugins are available:
+## 📌 About the Project
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+SheCircle is a MERN stack web application designed to help women self-help groups
+connect, collaborate, communicate, and manage their community activities digitally.
 
-## React Compiler
+The platform provides tools for community management, communication, financial
+activities, skill exchange, meetings, and real-time video collaboration.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ✨ Features
 
-## Expanding the ESLint configuration
+- User registration and authentication
+- User profiles
+- Community creation and management
+- Member management
+- Community join requests
+- Community chat
+- Voting and decision making
+- Loan management
+- Skill exchange
+- Chit fund management
+- Meeting scheduling
+- Real-time video meetings
+- Real-time communication using Socket.IO
+- WebRTC-based video communication
+- Role-based access control
+- Super Admin management
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🛠️ Tech Stack
+
+### Frontend
+
+- React
+- Vite
+- Redux Toolkit
+- React Router
+- Tailwind CSS
+
+### Backend
+
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- Socket.IO
+- WebRTC
+
+### Database
+
+- MongoDB Atlas
+
+### Deployment
+
+- Vercel — Frontend
+- Render — Backend
+- MongoDB Atlas — Database
+- GoDaddy — Domain
+
+## 🌐 Live Application
+
+**Frontend:**  
+https://shecircleapp.xyz
+
+**Backend:**  
+https://shecircle.onrender.com
+
+## 🔗 API
+
+Production API base URL:
+
+```text
+https://shecircle.onrender.com/api/v1
+```
