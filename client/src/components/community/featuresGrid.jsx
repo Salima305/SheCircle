@@ -32,7 +32,7 @@ function FeaturesGrid({ communityId }) {
       description: "Schedule and manage meetings.",
       icon: Video,
       available: true,
-      onClick: () => navigate("/meeting/:meetingId"),
+      onClick: () => navigate(`/community/${communityId}/meeting`),
     },
     {
       title: "Skill Exchange",
