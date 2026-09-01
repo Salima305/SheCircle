@@ -19,7 +19,9 @@ function ChitFundList() {
 
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
-  const [totalPages, setTotalPages] = useState(1);
+  const [pagination, setPagination] = useState(null);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
 
   const communityId = useCommunityId();
   const communityRole = useCommunityRole(communityId);
@@ -29,12 +31,17 @@ function ChitFundList() {
   const fetchFundList = async () => {
     try {
       setIsLoading(true);
-      const res = await api.get(
-        `/chitfund/${communityId}/cycles?page=${page}&limit=${limit}`,
-      );
+      const res = await api.get(`/chitfund/${communityId}/cycles`, {
+        params: {
+          page,
+          limit,
+          search,
+          status,
+        },
+      });
 
       setFundList(res.data.data.funds);
-      setTotalPages(res.data.data.totalPages);
+      setPagination(res.data.data.pagination);
     } catch (error) {
       console.error("Failed to fetch chit funds:", error);
     } finally {
@@ -48,7 +55,17 @@ function ChitFundList() {
 
   useEffect(() => {
     fetchFundList();
-  }, [communityId, page]);
+  }, [communityId, page, search, status]);
+
+  const handleSearchChange = (e) => {
+    setSearch(e.target.value);
+    setPage(1);
+  };
+
+  const handleStatusChange = (e) => {
+    setStatus(e.target.value);
+    setPage(1);
+  };
 
   return (
     <div className="max-w-5xl mx-auto p-6">
@@ -67,7 +84,77 @@ function ChitFundList() {
           Create Fund
         </button>
       )}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("all");
+              setPage(1);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium ${
+              status === "all"
+                ? "bg-[#1F4B43] text-white"
+                : "text-[#1A2421] hover:bg-[#F3F6F1]"
+            }`}
+          >
+            All
+          </button>
 
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("open");
+              setPage(1);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium ${
+              status === "open"
+                ? "bg-[#1F4B43] text-white"
+                : "text-[#1A2421] hover:bg-[#F3F6F1]"
+            }`}
+          >
+            Open
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("active");
+              setPage(1);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium ${
+              status === "active"
+                ? "bg-[#1F4B43] text-white"
+                : "text-[#1A2421] hover:bg-[#F3F6F1]"
+            }`}
+          >
+            Active
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStatus("completed");
+              setPage(1);
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium ${
+              status === "completed"
+                ? "bg-[#1F4B43] text-white"
+                : "text-[#1A2421] hover:bg-[#F3F6F1]"
+            }`}
+          >
+            Completed
+          </button>
+        </div>
+
+        <input
+          type="text"
+          placeholder="Search funds..."
+          value={search}
+          onChange={handleSearchChange}
+          className="w-full md:w-64 border border-gray-300 rounded-lg px-4 py-2 text-sm text-[#1A2421] focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
+        />
+      </div>
       {isLoading ? (
         <p className="text-gray-500 text-center py-10">
           Loading chit fund lists...
@@ -148,7 +235,7 @@ function ChitFundList() {
       <div className="flex items-center justify-center gap-4 mt-6">
         <button
           disabled={page === 1}
-          onClick={() => setPage(page - 1)}
+          onClick={() => setPage((prev) => prev - 1)}
           className="px-4 py-2 rounded-lg border border-gray-300
       text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed
       hover:bg-gray-100"
@@ -157,12 +244,12 @@ function ChitFundList() {
         </button>
 
         <span className="text-sm text-gray-600">
-          Page {page} of {totalPages}
+          Page {pagination?.page || page} of {pagination?.totalPages || 1}
         </span>
 
         <button
-          disabled={page === totalPages}
-          onClick={() => setPage(page + 1)}
+          disabled={page === (pagination?.totalPages || 1)}
+          onClick={() => setPage((prev) => prev + 1)}
           className="px-4 py-2 rounded-lg bg-[#1F4B43] text-white
       disabled:opacity-40 disabled:cursor-not-allowed
       hover:bg-green-800"

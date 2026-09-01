@@ -94,7 +94,16 @@ const getAllCycle = async (req, res) => {
     const communityId = req.params.communityId;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 20;
-    const result = await ChitFundService.getAllCycle(communityId, page, limit);
+    const search = req.query.search || "";
+    const status = req.query.status || "all";
+
+    const result = await ChitFundService.getAllCycle(
+      communityId,
+      page,
+      limit,
+      search,
+      status,
+    );
 
     return res.status(200).json({
       success: true,

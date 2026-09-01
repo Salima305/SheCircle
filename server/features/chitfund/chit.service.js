@@ -255,10 +255,27 @@ const getCycleStatus = async (fundId) => {
   };
 };
 
-const getAllCycle = async (communityId, page = 1, limit = 20) => {
+const getAllCycle = async (
+  communityId,
+  page = 1,
+  limit = 20,
+  search = "",
+  status = "all",
+) => {
   const skip = (page - 1) * limit;
 
   const query = { communityId };
+
+  if (search.trim()) {
+    query.name = {
+      $regex: search.trim(),
+      $options: "i",
+    };
+  }
+
+  if (status !== "all") {
+    query.status = status;
+  }
 
   const funds = await ChitFund.find(query)
     .select(
