@@ -130,19 +130,37 @@ function Profile() {
             Edit Profile
           </button>
           <button
-            onClick={() => setShowEditSkills(!showEditSkills)}
+            onClick={() => setShowEditSkills(true)}
             className="w-full bg-[#1F4B43] hover:bg-[#173a34] text-white py-3 rounded-xl font-medium flex items-center justify-center gap-2 transition"
           >
             <Tag className="w-4 h-4" />
             Edit Skills
           </button>
         </div>
-        {showEditSkills && (
-          <div className="mt-6">
-            <AddSkillForm onSuccess={() => setShowEditSkills(false)} />
-          </div>
-        )}
       </div>
+      {showEditSkills && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+            <div className="flex items-center justify-between p-6 border-b border-[#C9D6CD]">
+              <h2 className="text-2xl font-semibold text-[#1A2421]">
+                Edit Skills
+              </h2>
+
+              <button
+                onClick={() => setShowEditSkills(false)}
+                className="text-gray-500 hover:text-gray-800 transition"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6">
+              <AddSkillForm onSuccess={() => setShowEditSkills(false)} />
+            </div>
+          </div>
+        </div>
+      )}
       <EditProfileModal
         isOpen={isEditOpen}
         onClose={() => setisEditOpen(false)}
