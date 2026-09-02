@@ -33,12 +33,26 @@ const createVote = async ({
     votes: 0,
   }));
 
+  if (!expiresAt) {
+    throw new Error("Poll end date is required.");
+  }
+
+  const expiryDate = new Date(`${expiresAt}T23:59:59.999`);
+
+  if (Number.isNaN(expiryDate.getTime())) {
+    throw new Error("Invalid poll end date.");
+  }
+
+  if (expiryDate <= new Date()) {
+    throw new Error("Poll end date must be in the future.");
+  }
+
   const vote = await Vote.create({
     communityId,
     question: question.trim(),
     options: formattedOptions,
     createdBy,
-    expiresAt: expiresAt || null,
+    expiresAt: expiryDate,
   });
 
   return vote;
@@ -105,7 +119,7 @@ const castVote = async ({ pollId, userId, optionIndex }) => {
   if (poll.voters.some((voter) => voter.toString() === userId)) {
     throw new Error("You have already voted.");
   }
-  if (new Date() > poll.expiresAt) {
+  if (!poll.expiresAt || new Date() >= poll.expiresAt) {
     throw new Error("Poll has expired");
   }
 

@@ -95,6 +95,18 @@ function Voting() {
       return;
     }
 
+    if (!expiresAt) {
+      toast.error("Please select an end date for the poll.");
+      return;
+    }
+
+    const expiryDate = new Date(`${expiresAt}T23:59:59.999`);
+
+    if (expiryDate <= new Date()) {
+      toast.error("Please select a future end date.");
+      return;
+    }
+
     try {
       setIsCreatingPoll(true);
 
@@ -144,6 +156,7 @@ function Voting() {
               type="date"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
+              required
             />
             <input
               className="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-600"

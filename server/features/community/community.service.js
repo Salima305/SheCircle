@@ -31,6 +31,15 @@ const getRoleInCommunity = async (userId, communityId) => {
 };
 
 const createCommunity = async ({ name, area, description, adminId }) => {
+  const existingCommunity = await Community.findOne({
+    name,
+    area,
+  });
+
+  if (existingCommunity) {
+    throw new Error("A community with this name already exists in this area.");
+  }
+
   const community = await Community.create({
     name,
     area,
@@ -141,10 +150,9 @@ const getCommunityById = async (id) => {
 };
 
 const getMyCommunities = async (userId) => {
-  const communities = await Community.find({ adminId: userId }).select(
-    "name area description",
-  );
-
+  const communities = await Community.find({ adminId: userId })
+    .select("name area description  createdAt")
+    .sort({ createdAt: -1 });
   return communities;
 };
 

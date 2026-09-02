@@ -3,6 +3,7 @@ import api from "../api/axios";
 import { PlusCircle } from "lucide-react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 function MyCommunities() {
   const [form, setForm] = useState({
@@ -11,11 +12,12 @@ function MyCommunities() {
     description: "",
   });
   const [communities, setCommunities] = useState([]);
-  const [message, setMessage] = useState("");
+
   const navigate = useNavigate();
   const fetchMyCommunities = async () => {
     try {
       const res = await api.get("/community/my-communities");
+
       setCommunities(res.data.data);
     } catch (err) {
       console.error(err);
@@ -30,20 +32,33 @@ function MyCommunities() {
     e.preventDefault();
 
     try {
-      await api.post("/community/create", form);
-      setMessage("Community created successfully!");
+      const res = await api.post("/community/create", form);
+
+      const createdCommunity = {
+        _id: res.data.data.communityId,
+        name: res.data.data.name,
+        area: res.data.data.area,
+        description: form.description,
+      };
+
+      setCommunities((prev) => [
+        createdCommunity,
+        ...prev.filter((community) => community._id !== createdCommunity._id),
+      ]);
+
+      toast.success("Community created successfully!");
 
       setForm({
         name: "",
         area: "",
         description: "",
       });
-      fetchMyCommunities();
+
       setTimeout(() => {
         setMessage("");
       }, 3000);
     } catch (err) {
-      setMessage(err.response?.data?.message || "Failed.");
+      toast.error(err.response?.data?.message || "Failed.");
     }
   };
 
@@ -109,7 +124,6 @@ function MyCommunities() {
               </div>
             ))}
           </div>
-          {message && <p>{message}</p>}
         </div>
       </div>
     </div>

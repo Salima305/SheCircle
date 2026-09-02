@@ -26,6 +26,7 @@ const Meeting = () => {
   const localStreamRef = useRef(null);
   const peerConnectionsRef = useRef({});
   const remoteStreamsRef = useRef({});
+  const pendingIceCandidatesRef = useRef({});
 
   const [remoteStreams, setRemoteStreams] = useState({});
   const [isMuted, setIsMuted] = useState(false);
@@ -103,6 +104,17 @@ const Meeting = () => {
     const handleReceiveOffer = async ({ from, offer }) => {
       const peerConnection = createPeerConnection(from);
       await peerConnection.setRemoteDescription(offer);
+      const pendingCandidates = pendingIceCandidatesRef.current[from] || [];
+
+      for (const candidate of pendingCandidates) {
+        try {
+          await peerConnection.addIceCandidate(candidate);
+        } catch (error) {
+          console.error("Failed to add queued ICE candidate:", error);
+        }
+      }
+
+      delete pendingIceCandidatesRef.current[from];
       const answer = await peerConnection.createAnswer();
       await peerConnection.setLocalDescription(answer);
       socket.emit("send-answer", {
@@ -120,14 +132,37 @@ const Meeting = () => {
       if (peerConnection.signalingState !== "have-local-offer") return;
 
       await peerConnection.setRemoteDescription(answer);
+      const pendingCandidates = pendingIceCandidatesRef.current[from] || [];
+
+      for (const candidate of pendingCandidates) {
+        try {
+          await peerConnection.addIceCandidate(candidate);
+        } catch (error) {
+          console.error("Failed to add queued ICE candidate:", error);
+        }
+      }
+
+      delete pendingIceCandidatesRef.current[from];
     };
     socket.on("receive-answer", handleReceiveAnswer);
 
     const handleReceiveIceCandidate = async ({ from, candidate }) => {
       const peerConnection = peerConnectionsRef.current[from];
-      if (!peerConnection) return;
 
-      await peerConnection.addIceCandidate(candidate);
+      if (!peerConnection || !peerConnection.remoteDescription) {
+        if (!pendingIceCandidatesRef.current[from]) {
+          pendingIceCandidatesRef.current[from] = [];
+        }
+
+        pendingIceCandidatesRef.current[from].push(candidate);
+        return;
+      }
+
+      try {
+        await peerConnection.addIceCandidate(candidate);
+      } catch (error) {
+        console.error("Failed to add ICE candidate:", error);
+      }
     };
     socket.on("receive-ice-candidate", handleReceiveIceCandidate);
 
@@ -280,7 +315,6 @@ const Meeting = () => {
 
     return peerConnection;
   };
-
   return (
     <div className="min-h-screen bg-gray-950 text-white relative pb-28">
       <div className="px-6 py-4 border-b border-gray-800">

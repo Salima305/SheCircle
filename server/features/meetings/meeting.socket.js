@@ -3,6 +3,10 @@ const User = require("../auth/user.model");
 const registerMeetingSocket = (io, socket) => {
   socket.on("join-room", async (roomId) => {
     const room = io.sockets.adapter.rooms.get(roomId);
+    if (room?.has(socket.id)) {
+      return;
+    }
+
     const user = await User.findById(socket.user.userId).select("name");
 
     const existingParticipants = [];

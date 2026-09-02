@@ -47,9 +47,35 @@ const getMeetings = async (userId) => {
   if (!user) {
     throw new Error("User not found");
   }
+
+  const now = new Date();
+
+  await Meeting.updateMany(
+    {
+      community: { $in: user.communityIds },
+      dateTime: { $lt: now },
+      status: { $in: ["scheduled", "live"] },
+    },
+    {
+      $set: { status: "completed" },
+    },
+  );
+
+  await Meeting.updateMany(
+    {
+      community: { $in: user.communityIds },
+      dateTime: { $gte: now },
+      status: "live",
+    },
+    {
+      $set: { status: "scheduled" },
+    },
+  );
+
   const meetings = await Meeting.find({
     community: { $in: user.communityIds },
   }).sort({ dateTime: 1 });
+
   return meetings;
 };
 
@@ -72,7 +98,9 @@ const joinMeeting = async (meetingId, userId) => {
   if (meeting.status !== "scheduled" && meeting.status !== "live") {
     throw new Error("This meeting cannot be joined");
   }
-
+  if (new Date(meeting.dateTime) <= new Date()) {
+    throw new Error("This meeting has already ended.");
+  }
   const existingParticipant = meeting.participants.find(
     (participant) => participant.user.toString() === userId.toString(),
   );
