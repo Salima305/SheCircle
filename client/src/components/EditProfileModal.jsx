@@ -29,7 +29,7 @@ function EditProfileModal(props) {
 
   const handleSave = async () => {
     try {
-      const payload = { ...formData, skills: skillsArray };
+      const payload = { ...formData };
 
       const response = await api.put("/auth/profile", payload);
 
