@@ -58,27 +58,47 @@ const getPendingLoans = async (adminId, communityId) => {
 };
 
 const reviewLoan = async ({ loanId, status, adminId }) => {
-  const loan = await Loan.findById(loanId);
-  if (!loan) {
-    throw new Error("Loan not found.");
-  }
-
-  if (loan.status !== "pending") {
-    throw new Error("Loan has already been reviewed.");
-  }
-
   if (!["approved", "rejected"].includes(status)) {
     throw new Error("Invalid status");
   }
 
+  const loan = await Loan.findById(loanId);
+
+  if (!loan) {
+    throw new Error("Loan not found.");
+  }
+
   const community = await Community.findById(loan.communityId);
+
+  if (!community) {
+    throw new Error("Community not found.");
+  }
+
   if (community.adminId.toString() !== adminId.toString()) {
     throw new Error("You are not authorized to review this loan.");
   }
-  loan.status = status;
-  loan.reviewedBy = adminId;
-  await loan.save();
-  return loan;
+
+  const reviewedLoan = await Loan.findOneAndUpdate(
+    {
+      _id: loanId,
+      status: "pending",
+    },
+    {
+      $set: {
+        status,
+        reviewedBy: adminId,
+      },
+    },
+    {
+      new: true,
+    },
+  );
+
+  if (!reviewedLoan) {
+    throw new Error("Loan has already been reviewed.");
+  }
+
+  return reviewedLoan;
 };
 
 module.exports = { requestLoan, getMyLoans, getPendingLoans, reviewLoan };

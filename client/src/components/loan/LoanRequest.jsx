@@ -8,10 +8,14 @@ function LoanRequest({ communityId, onSuccess }) {
     amount: "",
     reason: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     try {
+      setIsSubmitting(true);
       await api.post("/loans/request", {
         communityId,
         amount: Number(form.amount),
@@ -19,8 +23,13 @@ function LoanRequest({ communityId, onSuccess }) {
       });
       toast.success("Loan request submitted.");
       setForm({ amount: "", reason: "" });
+      onSuccess?.();
     } catch (error) {
-      toast.error(error.response?.data?.message);
+      toast.error(
+        error.response?.data?.message || "Failed to submit loan request.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
   return (
@@ -49,9 +58,10 @@ function LoanRequest({ communityId, onSuccess }) {
         <div className="flex justify-end">
           <button
             type="submit"
-            className=" bg-[#1F4B43] text-white pX-8 py-3 pl-2 pr-2 rounded-lg font-medium hover:bg-[#163a34] transition"
+            disabled={isSubmitting}
+            className="bg-[#1F4B43] text-white px-8 py-3 rounded-lg font-medium hover:bg-[#163a34] transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Request Loan
+            {isSubmitting ? "Submitting..." : "Request Loan"}
           </button>
         </div>
       </form>

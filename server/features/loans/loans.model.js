@@ -33,4 +33,13 @@ const loanSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+loanSchema.index(
+  { borrowerId: 1, communityId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: "pending" },
+  },
+);
+
 module.exports = mongoose.model("Loan", loanSchema);

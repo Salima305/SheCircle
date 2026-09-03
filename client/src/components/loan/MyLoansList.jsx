@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { Building2, CircleDollarSign, FileText, Check, X } from "lucide-react";
 
-function MyLoansList({ communityId }) {
+function MyLoansList({ communityId, refreshTrigger }) {
   const [loans, setLoans] = useState([]);
 
   const fetchLoans = async () => {
@@ -11,7 +11,7 @@ function MyLoansList({ communityId }) {
   };
   useEffect(() => {
     fetchLoans();
-  }, []);
+  }, [communityId, refreshTrigger]);
 
   return (
     <div className="bg-white rounded-2xl border border-[#C9D6CD] p-6 shadow-sm">
