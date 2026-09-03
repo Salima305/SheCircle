@@ -78,12 +78,25 @@ const requestHelp = async ({
   return request;
 };
 
-const respondToRequest = async ({ requestId, status }) => {
-  const request = await SkillExchange.findByIdAndUpdate(
-    requestId,
-    { status },
+const respondToRequest = async ({ requestId, status, receiverId }) => {
+  if (!["accepted", "declined"].includes(status)) {
+    throw new Error("Invalid request status.");
+  }
+
+  const request = await SkillExchange.findOneAndUpdate(
+    {
+      _id: requestId,
+      receiverId,
+      status: "pending",
+    },
+    { $set: { status } },
     { new: true },
   );
+
+  if (!request) {
+    throw new Error("Request has already been responded to or was not found.");
+  }
+
   return request;
 };
 

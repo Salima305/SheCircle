@@ -75,6 +75,7 @@ const respondToRequest = async (req, res) => {
     const request = await skillService.respondToRequest({
       requestId,
       status,
+      receiverId: req.user.userId,
     });
     const io = req.io;
     io.to(request.requesterId.toString()).emit("skill_request_updated", {

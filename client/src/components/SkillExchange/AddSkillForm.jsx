@@ -77,24 +77,34 @@ function AddSkillForm({ onSuccess }) {
         </h2>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2">
-          {skillList.map((skill) => (
-            <label
-              key={skill._id}
-              className="flex items-center gap-2 border border-[#C9D6CD] rounded-lg px-3 py-2 cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={selectedSkills.includes(skill.name)}
-                onChange={() => toggleSkill(skill.name)}
-              />
-              <span className="text-sm">{skill.name}</span>
-            </label>
-          ))}
+        <div>
+          <label className="block text-sm font-medium text-[#1A2421] mb-2">
+            Select a skill
+          </label>
+
+          <select
+            className="w-full border border-[#C9D6CD] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
+            value={selectedSkills[0] || ""}
+            onChange={(e) => {
+              if (e.target.value) {
+                setSelectedSkills([e.target.value]);
+              } else {
+                setSelectedSkills([]);
+              }
+            }}
+          >
+            <option value="">Choose a skill...</option>
+
+            {skillList.map((skill) => (
+              <option key={skill._id} value={skill.name}>
+                {skill.name}
+              </option>
+            ))}
+          </select>
         </div>
         <textarea
           className="w-full border border-[#C9D6CD] rounded-lg px-4 py-3 h-24 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
-          placeholder="Optional note (applies to all selected skills)"
+          placeholder="Describe what you can help with..."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />

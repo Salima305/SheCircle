@@ -6,6 +6,7 @@ import { Wrench, MessageSquare, Check, X } from "lucide-react";
 
 function ReceivedRequests({ communityId, onUpdate }) {
   const [requests, setRequests] = useState([]);
+  const [processingRequestId, setProcessingRequestId] = useState(null);
 
   const fetchReceivedRequests = async () => {
     try {
@@ -32,16 +33,22 @@ function ReceivedRequests({ communityId, onUpdate }) {
   }, [communityId]);
 
   const handleRespond = async (requestId, status) => {
+    if (processingRequestId) return;
+
     try {
+      setProcessingRequestId(requestId);
+
       await api.put(`/skills/requests/${requestId}`, { status });
+
       toast.success(`Request ${status} successfully`);
-      fetchReceivedRequests();
+      await fetchReceivedRequests();
       onUpdate?.();
     } catch (error) {
-      toast.error(error.response?.data?.message);
+      toast.error(error.response?.data?.message || "Failed to update request.");
+    } finally {
+      setProcessingRequestId(null);
     }
   };
-
   const pendingOnly = requests.filter((r) => r.status === "pending");
 
   return (
@@ -79,17 +86,21 @@ function ReceivedRequests({ communityId, onUpdate }) {
               <div className="flex gap-2">
                 <button
                   onClick={() => handleRespond(req._id, "accepted")}
-                  className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34]"
+                  disabled={processingRequestId !== null}
+                  className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Check className="w-4 h-4" />
-                  Accept
+                  {processingRequestId === req._id ? "Processing..." : "Accept"}
                 </button>
                 <button
                   onClick={() => handleRespond(req._id, "declined")}
-                  className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
+                  disabled={processingRequestId !== null}
+                  className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <X className="w-4 h-4" />
-                  Decline
+                  {processingRequestId === req._id
+                    ? "Processing..."
+                    : "Decline"}
                 </button>
               </div>
             </div>
