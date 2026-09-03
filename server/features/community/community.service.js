@@ -162,7 +162,7 @@ const getJoinedCommunities = async (userId) => {
     "name area description",
   );
 
-  return user.communityIds;
+  return [...user.communityIds].reverse();
 };
 
 const getCommunityMembers = async (communityId) => {
