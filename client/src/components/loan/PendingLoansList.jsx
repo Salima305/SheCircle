@@ -6,6 +6,7 @@ import { Building2, CircleDollarSign, FileText, Check, X } from "lucide-react";
 function PendingLoansList({ communityId }) {
   const [pendingLoans, setPendingLoans] = useState([]);
   const [processingLoanId, setProcessingLoanId] = useState(null);
+  const [dueDates, setDueDates] = useState({});
 
   const fetchPendingLoansList = async () => {
     const res = await api.get("/loans/pending", { params: { communityId } });
@@ -15,11 +16,17 @@ function PendingLoansList({ communityId }) {
   const handleReview = async (loanId, status) => {
     if (processingLoanId) return;
 
+    if (status === "approved" && !dueDates[loanId]) {
+      toast.error("Please select a repayment due date.");
+      return;
+    }
+
     try {
       setProcessingLoanId(loanId);
 
       await api.put(`/loans/${loanId}/review`, {
         status,
+        dueDate: status === "approved" ? dueDates[loanId] : undefined,
       });
 
       toast.success(`Loan ${status} successfully`);
@@ -40,12 +47,12 @@ function PendingLoansList({ communityId }) {
   return (
     <div className="bg-white rounded-2xl border border-[#C9D6CD] p-6 shadow-sm">
       <h2 className="text-xl font-semibold text-[#1A2421] mb-6">
-        Pending Loan Requests
+        Active Community Loans
       </h2>
 
       {pendingLoans.length === 0 ? (
         <div className="text-center py-10 text-gray-500">
-          No pending loan requests found.
+          No active loans found.
         </div>
       ) : (
         <div className="space-y-4">
@@ -81,32 +88,85 @@ function PendingLoansList({ communityId }) {
                   {pendingLoan.reason}
                 </div>
               </div>
-              <div className="flex  gap-2">
-                <button
-                  onClick={() => handleReview(pendingLoan._id, "approved")}
-                  disabled={processingLoanId === pendingLoan._id}
-                  className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>
-                    {processingLoanId === pendingLoan._id
-                      ? "Processing..."
-                      : "Approve"}
-                  </span>
-                </button>
+              <div className="flex flex-col gap-3 items-end">
+                {pendingLoan.status === "pending" && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-[#1A2421] mb-2">
+                        Repayment Due Date
+                      </label>
 
-                <button
-                  onClick={() => handleReview(pendingLoan._id, "rejected")}
-                  disabled={processingLoanId === pendingLoan._id}
-                  className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  <X className="w-4 h-4" />
-                  <span>
+                      <input
+                        type="date"
+                        min={new Date().toISOString().split("T")[0]}
+                        value={dueDates[pendingLoan._id] || ""}
+                        onChange={(e) =>
+                          setDueDates({
+                            ...dueDates,
+                            [pendingLoan._id]: e.target.value,
+                          })
+                        }
+                        className="border border-[#C9D6CD] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
+                      />
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() =>
+                          handleReview(pendingLoan._id, "approved")
+                        }
+                        disabled={
+                          processingLoanId === pendingLoan._id ||
+                          !dueDates[pendingLoan._id]
+                        }
+                        className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        <Check className="w-4 h-4" />
+                        {processingLoanId === pendingLoan._id
+                          ? "Processing..."
+                          : "Approve"}
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          handleReview(pendingLoan._id, "rejected")
+                        }
+                        disabled={processingLoanId === pendingLoan._id}
+                        className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        <X className="w-4 h-4" />
+                        {processingLoanId === pendingLoan._id
+                          ? "Processing..."
+                          : "Reject"}
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {(pendingLoan.status === "approved" ||
+                  pendingLoan.status === "overdue") && (
+                  <button
+                    onClick={() => handleReview(pendingLoan._id, "paid")}
+                    disabled={processingLoanId === pendingLoan._id}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
                     {processingLoanId === pendingLoan._id
                       ? "Processing..."
-                      : "Reject"}
-                  </span>
-                </button>
+                      : "Mark Paid"}
+                  </button>
+                )}
+
+                {pendingLoan.status === "paid" && (
+                  <button
+                    onClick={() => handleReview(pendingLoan._id, "completed")}
+                    disabled={processingLoanId === pendingLoan._id}
+                    className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {processingLoanId === pendingLoan._id
+                      ? "Processing..."
+                      : "Complete"}
+                  </button>
+                )}
               </div>
             </div>
           ))}

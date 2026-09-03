@@ -23,8 +23,11 @@ const loanSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["pending", "approved", "rejected"],
+      enum: ["pending", "approved", "rejected", "paid", "overdue", "completed"],
       default: "pending",
+    },
+    dueDate: {
+      type: Date,
     },
     reviewedBy: {
       type: mongoose.Schema.Types.ObjectId,
