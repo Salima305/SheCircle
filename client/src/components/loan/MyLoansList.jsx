@@ -46,18 +46,30 @@ function MyLoansList({ communityId, refreshTrigger }) {
                 <span className="font-medium">Reason:</span> {loan.reason}
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4 flex items-center gap-3 flex-wrap">
                 <span
                   className={`px-3 py-1 rounded-full text-sm font-medium ${
                     loan.status === "approved"
                       ? "bg-green-100 text-green-700"
-                      : loan.status === "rejected"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-yellow-100 text-yellow-700"
+                      : loan.status === "paid"
+                        ? "bg-blue-100 text-blue-700"
+                        : loan.status === "completed"
+                          ? "bg-purple-100 text-purple-700"
+                          : loan.status === "overdue"
+                            ? "bg-orange-100 text-orange-700"
+                            : loan.status === "rejected"
+                              ? "bg-red-100 text-red-700"
+                              : "bg-yellow-100 text-yellow-700"
                   }`}
                 >
                   {loan.status.charAt(0).toUpperCase() + loan.status.slice(1)}
                 </span>
+
+                {loan.dueDate && (
+                  <span className="text-sm text-gray-500">
+                    Due: {new Date(loan.dueDate).toLocaleDateString()}
+                  </span>
+                )}
               </div>
             </div>
           ))}

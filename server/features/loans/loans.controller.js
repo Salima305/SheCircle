@@ -53,12 +53,15 @@ const getPendingLoans = async (req, res) => {
 
 const reviewLoan = async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status, dueDate } = req.body;
+
     const loan = await loanService.reviewLoan({
       loanId: req.params.loanId,
       status,
+      dueDate,
       adminId: req.user.userId,
     });
+
     res.status(200).json({
       success: true,
       message: `Loan ${status} successfully.`,
@@ -71,4 +74,5 @@ const reviewLoan = async (req, res) => {
       .json({ success: false, message: error.message, data: null });
   }
 };
+
 module.exports = { requestLoan, getMyLoans, getPendingLoans, reviewLoan };

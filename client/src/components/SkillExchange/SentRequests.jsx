@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import api from "../../api/axios";
 import socket from "../../sockets";
-import { Wrench, Clock, CheckCircle2, XCircle } from "lucide-react";
+import {
+  Wrench,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  MessageSquare,
+} from "lucide-react";
 
 const statusStyles = {
   pending: "bg-yellow-100 text-yellow-700",
@@ -17,6 +24,7 @@ const statusIcons = {
 };
 
 function SentRequests({ communityId, refreshTrigger }) {
+  const navigate = useNavigate();
   const [requests, setRequests] = useState([]);
 
   const fetchSentRequests = async () => {
@@ -28,6 +36,11 @@ function SentRequests({ communityId, refreshTrigger }) {
     } catch (error) {
       toast.error(error.response?.data?.message);
     }
+  };
+
+  const handleMessage = (memberId) => {
+    sessionStorage.setItem(`shecircle_chat_${communityId}`, memberId);
+    navigate(`/community/${communityId}/chat`);
   };
 
   useEffect(() => {
@@ -69,12 +82,24 @@ function SentRequests({ communityId, refreshTrigger }) {
                   </div>
                   <p className="text-sm text-gray-500 mt-1">{req.message}</p>
                 </div>
-                <span
-                  className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${statusStyles[req.status]}`}
-                >
-                  <StatusIcon className="w-4 h-4" />
-                  {req.status}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${statusStyles[req.status]}`}
+                  >
+                    <StatusIcon className="w-4 h-4" />
+                    {req.status}
+                  </span>
+
+                  {req.status === "accepted" && (
+                    <button
+                      onClick={() => handleMessage(req.receiverId._id)}
+                      className="flex items-center gap-2 bg-[#1F4B43] text-white px-3 py-2 rounded-lg hover:bg-[#163a34]"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      Message
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
