@@ -35,7 +35,10 @@ function LoanDashboard() {
           onSuccess={() => setRefreshTrigger(refreshTrigger + 1)}
           communityId={communityId}
         />
-        <MyLoansList communityId={communityId} />
+        <MyLoansList
+          communityId={communityId}
+          refreshTrigger={refreshTrigger}
+        />
         {role === "admin" && <PendingLoanList communityId={communityId} />}
       </div>
     </div>

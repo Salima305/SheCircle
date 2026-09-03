@@ -5,6 +5,7 @@ import { Building2, CircleDollarSign, FileText, Check, X } from "lucide-react";
 
 function PendingLoansList({ communityId }) {
   const [pendingLoans, setPendingLoans] = useState([]);
+  const [processingLoanId, setProcessingLoanId] = useState(null);
 
   const fetchPendingLoansList = async () => {
     const res = await api.get("/loans/pending", { params: { communityId } });
@@ -12,17 +13,26 @@ function PendingLoansList({ communityId }) {
   };
 
   const handleReview = async (loanId, status) => {
+    if (processingLoanId) return;
+
     try {
+      setProcessingLoanId(loanId);
+
       await api.put(`/loans/${loanId}/review`, {
         status,
       });
 
       toast.success(`Loan ${status} successfully`);
-      fetchPendingLoansList();
+      await fetchPendingLoansList();
     } catch (error) {
-      toast.error(error.response?.data?.message);
+      toast.error(
+        error.response?.data?.message || "Failed to review loan request.",
+      );
+    } finally {
+      setProcessingLoanId(null);
     }
   };
+
   useEffect(() => {
     fetchPendingLoansList();
   }, [communityId]);
@@ -74,18 +84,28 @@ function PendingLoansList({ communityId }) {
               <div className="flex  gap-2">
                 <button
                   onClick={() => handleReview(pendingLoan._id, "approved")}
-                  className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2  rounded-lg hover:bg-[#163a34]"
+                  disabled={processingLoanId === pendingLoan._id}
+                  className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Check className="w-4 h-4" />
-                  <span>Approve</span>
+                  <span>
+                    {processingLoanId === pendingLoan._id
+                      ? "Processing..."
+                      : "Approve"}
+                  </span>
                 </button>
 
                 <button
                   onClick={() => handleReview(pendingLoan._id, "rejected")}
-                  className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
+                  disabled={processingLoanId === pendingLoan._id}
+                  className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <X className="w-4 h-4" />
-                  <span>Reject</span>
+                  <span>
+                    {processingLoanId === pendingLoan._id
+                      ? "Processing..."
+                      : "Reject"}
+                  </span>
                 </button>
               </div>
             </div>
