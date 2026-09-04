@@ -29,6 +29,11 @@ function Login() {
           communityId: res.data.data.communityId,
         }),
       );
+
+      socket.auth = {
+        token: res.data.token,
+      };
+
       socket.connect();
       navigate("/profile");
     } catch (err) {
