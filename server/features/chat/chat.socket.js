@@ -1,6 +1,6 @@
 const chatService = require("./chat.service");
 
-function registerChatHandlers(io, socket, onlineUsers) {
+function registerChatHandlers(io, socket) {
   socket.on("send_message", async (data) => {
     try {
       const messageData = {
@@ -14,10 +14,7 @@ function registerChatHandlers(io, socket, onlineUsers) {
       const savedMessage = await chatService.sendMessage(messageData);
 
       if (data.isPrivate) {
-        const targetSocketId = onlineUsers.get(data.toUserId);
-        if (targetSocketId) {
-          io.to(targetSocketId).emit("receive_message", savedMessage);
-        }
+        io.to(data.toUserId).emit("receive_message", savedMessage);
         socket.emit("receive_message", savedMessage);
       } else {
         io.to(data.communityId).emit("receive_message", savedMessage);
@@ -28,15 +25,32 @@ function registerChatHandlers(io, socket, onlineUsers) {
   });
 
   socket.on("typing", (data) => {
+    const typingData = {
+      userId: socket.user.userId,
+      communityId: data.communityId,
+      isPrivate: Boolean(data.isPrivate),
+      toUserId: data.toUserId || null,
+    };
+
     if (data.isPrivate) {
-      const targetSocketId = onlineUsers.get(data.toUserId);
-      if (targetSocketId) {
-        io.to(targetSocketId).emit("typing", { userId: socket.user.userId });
-      }
+      io.to(data.toUserId).emit("typing", typingData);
     } else {
-      socket
-        .to(data.communityId)
-        .emit("typing", { userId: socket.user.userId });
+      socket.to(data.communityId).emit("typing", typingData);
+    }
+  });
+
+  socket.on("stop_typing", (data) => {
+    const typingData = {
+      userId: socket.user.userId,
+      communityId: data.communityId,
+      isPrivate: Boolean(data.isPrivate),
+      toUserId: data.toUserId || null,
+    };
+
+    if (data.isPrivate) {
+      io.to(data.toUserId).emit("stop_typing", typingData);
+    } else {
+      socket.to(data.communityId).emit("stop_typing", typingData);
     }
   });
 }

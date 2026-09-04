@@ -166,11 +166,23 @@ const getJoinedCommunities = async (userId) => {
 };
 
 const getCommunityMembers = async (communityId) => {
+  const community = await Community.findById(communityId).select("adminId");
+
+  if (!community) {
+    throw new Error("Community not found");
+  }
+
   const members = await User.find({
     communityIds: communityId,
-  }).select("name email role");
+  }).select("name email");
 
-  return members;
+  return members.map((member) => ({
+    ...member.toObject(),
+    role:
+      member._id.toString() === community.adminId.toString()
+        ? "admin"
+        : "member",
+  }));
 };
 
 module.exports = {

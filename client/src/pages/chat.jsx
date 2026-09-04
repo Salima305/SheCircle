@@ -29,6 +29,7 @@ function Chat() {
   const [community, setCommunity] = useState(null);
   const messagesEndRef = useRef(null);
   const [onlineUserIds, setOnlineUserIds] = useState(new Set());
+  const typingTimerRef = useRef(null);
 
   const { role, token, userId } = useSelector((state) => state.auth);
   const { communityId } = useParams();
@@ -110,11 +111,40 @@ function Chat() {
   }, [communityId, token]);
 
   useEffect(() => {
-    if (!socket.connected) socket.connect();
+    if (token) {
+      socket.auth = {
+        token,
+      };
+    }
+
+    if (!socket.connected) {
+      socket.connect();
+    }
 
     const handleTyping = (data) => {
-      setTypingUser(data.userId);
-      setTimeout(() => setTypingUser(null), 2000);
+      const isCurrentChat = selectedMemberId
+        ? data.isPrivate &&
+          data.communityId === communityId &&
+          data.userId === selectedMemberId &&
+          data.toUserId === userId
+        : !data.isPrivate && data.communityId === communityId;
+
+      if (isCurrentChat) {
+        setTypingUser(data.userId);
+      }
+    };
+
+    const handleStopTyping = (data) => {
+      const isCurrentChat = selectedMemberId
+        ? data.isPrivate &&
+          data.communityId === communityId &&
+          data.userId === selectedMemberId &&
+          data.toUserId === userId
+        : !data.isPrivate && data.communityId === communityId;
+
+      if (isCurrentChat) {
+        setTypingUser(null);
+      }
     };
 
     const handleReceiveMessage = (data) => {
@@ -127,7 +157,13 @@ function Chat() {
         : !data.isPrivate;
 
       if (isCurrentChat) {
-        setMessages((previous) => [...previous, data]);
+        setMessages((previous) => {
+          if (previous.some((message) => message._id === data._id)) {
+            return previous;
+          }
+
+          return [...previous, data];
+        });
       }
     };
 
@@ -136,7 +172,11 @@ function Chat() {
     };
 
     const handleUserOnline = (data) => {
-      setOnlineUserIds((prev) => new Set(prev).add(data.userId));
+      setOnlineUserIds((prev) => {
+        const next = new Set(prev);
+        next.add(data.userId);
+        return next;
+      });
     };
 
     const handleUserOffline = (data) => {
@@ -148,19 +188,22 @@ function Chat() {
     };
 
     socket.on("typing", handleTyping);
+    socket.on("stop_typing", handleStopTyping);
     socket.on("receive_message", handleReceiveMessage);
     socket.on("online_users_list", handleOnlineList);
     socket.on("user_online", handleUserOnline);
     socket.on("user_offline", handleUserOffline);
 
     return () => {
+      clearTimeout(typingTimerRef.current);
       socket.off("typing", handleTyping);
+      socket.off("stop_typing", handleStopTyping);
       socket.off("receive_message", handleReceiveMessage);
       socket.off("online_users_list", handleOnlineList);
       socket.off("user_online", handleUserOnline);
       socket.off("user_offline", handleUserOffline);
     };
-  }, [selectedMemberId]);
+  }, [selectedMemberId, communityId, userId, token]);
 
   const selectedMember = useMemo(
     () => members.find((member) => member._id === selectedMemberId),
@@ -183,6 +226,14 @@ function Chat() {
   const sendMessage = () => {
     const message = input.trim();
     if (!message) return;
+
+    clearTimeout(typingTimerRef.current);
+
+    socket.emit("stop_typing", {
+      isPrivate: Boolean(selectedMemberId),
+      toUserId: selectedMemberId,
+      communityId,
+    });
 
     socket.emit("send_message", {
       message,
@@ -380,9 +431,9 @@ function Chat() {
                     </div>
                   )}
 
-                  <div className="max-w-[75%]">
+                  <div className="min-w-0 max-w-[75%]">
                     <p
-                      className={`rounded-2xl px-4 py-2.5 text-sm leading-5 ${
+                      className={`min-w-0 break-words [overflow-wrap:anywhere] rounded-2xl px-4 py-2.5 text-sm leading-5 ${
                         isMyMessage
                           ? "rounded-br-md bg-[#1F4B43] text-white"
                           : "rounded-bl-md border border-[#C9D6CD] bg-white text-[#1A2421]"
@@ -406,7 +457,7 @@ function Chat() {
 
             {typingUser && (
               <p className="mt-2 text-xs italic text-[#1A2421]/55">
-                is typing...
+                {selectedMember?.name || "Someone"} is typing...
               </p>
             )}
           </div>
@@ -423,12 +474,35 @@ function Chat() {
               <input
                 value={input}
                 onChange={(event) => {
-                  setInput(event.target.value);
+                  const value = event.target.value;
+
+                  setInput(value);
+
+                  clearTimeout(typingTimerRef.current);
+
+                  if (!value.trim()) {
+                    socket.emit("stop_typing", {
+                      isPrivate: Boolean(selectedMemberId),
+                      toUserId: selectedMemberId,
+                      communityId,
+                    });
+
+                    return;
+                  }
+
                   socket.emit("typing", {
                     isPrivate: Boolean(selectedMemberId),
                     toUserId: selectedMemberId,
                     communityId,
                   });
+
+                  typingTimerRef.current = setTimeout(() => {
+                    socket.emit("stop_typing", {
+                      isPrivate: Boolean(selectedMemberId),
+                      toUserId: selectedMemberId,
+                      communityId,
+                    });
+                  }, 1000);
                 }}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") sendMessage();

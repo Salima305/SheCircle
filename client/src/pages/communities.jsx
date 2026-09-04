@@ -25,7 +25,6 @@ function Community() {
     fetchJoinedCommunities();
   }, []);
 
-  // Search communities while typing
   const handleAreaChange = async (e) => {
     const value = e.target.value;
 
@@ -48,7 +47,6 @@ function Community() {
     }
   };
 
-  // Search button
   const handleSearch = async (e) => {
     e.preventDefault();
 
@@ -69,7 +67,6 @@ function Community() {
     }
   };
 
-  // Join request
   const handleJoinRequest = async (id) => {
     try {
       await api.post("/community/join-request", {

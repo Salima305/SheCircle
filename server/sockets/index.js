@@ -25,40 +25,69 @@ function initSocket(io) {
 
   io.on("connection", async (socket) => {
     const user = await User.findById(socket.user.userId);
+
+    if (!user) {
+      socket.disconnect();
+      return;
+    }
+
     const communityIds = user.communityIds;
 
     socket.join(socket.user.userId);
+
     communityIds.forEach((communityId) => {
       socket.join(communityId.toString());
     });
+
     const userFunds = await ChitFund.find({
       $or: [
         { "members.userId": socket.user.userId },
         { adminId: socket.user.userId },
       ],
     });
+
     userFunds.forEach((fund) => {
       socket.join(`chitfund:${fund._id}`);
     });
-    registerChatHandlers(io, socket, onlineUsers);
+
+    registerChatHandlers(io, socket);
+
     registerMeetingHandlers(io, socket);
 
-    onlineUsers.set(socket.user.userId, socket.id);
+    const userId = socket.user.userId;
+
+    if (!onlineUsers.has(userId)) {
+      onlineUsers.set(userId, new Set());
+    }
+
+    const userSockets = onlineUsers.get(userId);
+    const wasOffline = userSockets.size === 0;
+
+    userSockets.add(socket.id);
+
     socket.emit("online_users_list", Array.from(onlineUsers.keys()));
-    user.communityIds.forEach((communityId) => {
-      socket
-        .to(communityId.toString())
-        .emit("user_online", { userId: socket.user.userId });
-    });
-    socket.on("disconnect", () => {
-      onlineUsers.delete(socket.user.userId);
+
+    if (wasOffline) {
       user.communityIds.forEach((communityId) => {
-        socket
-          .to(communityId.toString())
-          .emit("user_offline", { userId: socket.user.userId });
+        socket.to(communityId.toString()).emit("user_online", { userId });
       });
+    }
+
+    socket.on("disconnect", () => {
+      const sockets = onlineUsers.get(userId);
+
+      if (!sockets) return;
+
+      sockets.delete(socket.id);
+
+      if (sockets.size === 0) {
+        onlineUsers.delete(userId);
+
+        user.communityIds.forEach((communityId) => {
+          socket.to(communityId.toString()).emit("user_offline", { userId });
+        });
+      }
     });
   });
 }
-
 module.exports = initSocket;
