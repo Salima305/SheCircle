@@ -48,7 +48,7 @@ function JoinRequests() {
         requests.map((request) => (
           <div
             key={request._id}
-            className="border rounded-xl p-4 mb-4 flex justify-between items-center"
+            className="border rounded-xl p-4 mb-4 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center"
           >
             <div>
               <h2 className="font-semibold">{request.userId.name}</h2>
@@ -56,16 +56,16 @@ function JoinRequests() {
               <p className="text-gray-500 text-sm">{request.userId.email}</p>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex w-full gap-2 sm:w-auto">
               <button
                 onClick={() => handleRequest(request._id, "approved")}
-                className=" bg-[#1F4B43] hover:bg-green-800 text-white px-3 py-1 rounded"
+                className="flex-1 bg-[#1F4B43] hover:bg-green-800 text-white px-3 py-2 rounded sm:flex-none"
               >
                 Approve
               </button>
               <button
                 onClick={() => handleRequest(request._id, "rejected")}
-                className="bg-red-500  hover:bg-red-800 text-white px-3 py-1 rounded"
+                className="flex-1 bg-red-500 hover:bg-red-800 text-white px-3 py-2 rounded sm:flex-none"
               >
                 Reject
               </button>

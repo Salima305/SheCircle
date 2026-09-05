@@ -59,14 +59,14 @@ function PendingLoansList({ communityId }) {
           {pendingLoans.map((pendingLoan) => (
             <div
               key={pendingLoan._id}
-              className="border border-[#C9D6CD] rounded-xl p-5 flex justify-between items-center"
+              className="border border-[#C9D6CD] rounded-xl p-5 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center"
             >
-              <div>
+              <div className="min-w-0 w-full">
                 <h3 className="font-semibold text-[#1A2421]">
                   {pendingLoan.borrowerId.name}
                 </h3>
 
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 break-words">
                   {pendingLoan.borrowerId.email}
                 </p>
 
@@ -88,7 +88,7 @@ function PendingLoansList({ communityId }) {
                   {pendingLoan.reason}
                 </div>
               </div>
-              <div className="flex flex-col gap-3 items-end">
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
                 {pendingLoan.status === "pending" && (
                   <>
                     <div>
@@ -106,11 +106,11 @@ function PendingLoansList({ communityId }) {
                             [pendingLoan._id]: e.target.value,
                           })
                         }
-                        className="border border-[#C9D6CD] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
+                        className="w-full sm:w-auto border border-[#C9D6CD] rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
                       />
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                       <button
                         onClick={() =>
                           handleReview(pendingLoan._id, "approved")
@@ -119,7 +119,7 @@ function PendingLoansList({ communityId }) {
                           processingLoanId === pendingLoan._id ||
                           !dueDates[pendingLoan._id]
                         }
-                        className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="flex flex-1 items-center justify-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed sm:flex-none"
                       >
                         <Check className="w-4 h-4" />
                         {processingLoanId === pendingLoan._id
@@ -132,7 +132,7 @@ function PendingLoansList({ communityId }) {
                           handleReview(pendingLoan._id, "rejected")
                         }
                         disabled={processingLoanId === pendingLoan._id}
-                        className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="flex flex-1 items-center justify-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed sm:flex-none"
                       >
                         <X className="w-4 h-4" />
                         {processingLoanId === pendingLoan._id

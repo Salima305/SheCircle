@@ -100,7 +100,10 @@ function BrowseSkills({ communityId }) {
         Browse Skills
       </h2>
 
-      <form onSubmit={handleSearch} className="flex gap-2 mb-6">
+      <form
+        onSubmit={handleSearch}
+        className="flex flex-col gap-2 mb-6 sm:flex-row"
+      >
         <input
           className="flex-1 border border-[#C9D6CD] rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
           type="text"
@@ -110,7 +113,7 @@ function BrowseSkills({ communityId }) {
         />
         <button
           type="submit"
-          className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34]"
+          className="flex w-full items-center justify-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] sm:w-auto"
         >
           <Search className="w-4 h-4" />
           Search
