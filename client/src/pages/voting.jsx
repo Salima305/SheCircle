@@ -192,7 +192,7 @@ function Voting() {
             </div>
           </div>
         )}
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
           <button
             onClick={() => setActiveTab("running")}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -218,7 +218,7 @@ function Voting() {
             placeholder="Search polls..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="ml-auto text-[#1A2421] border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
+            className="w-full sm:ml-auto sm:w-auto text-[#1A2421] border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#1F4B43]"
           />
         </div>
         {polls.length === 0 ? (

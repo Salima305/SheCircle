@@ -5,7 +5,7 @@ function Breadcrumb() {
   const breadcrumbs = useBreadcrumbs();
 
   return (
-    <div className="px-6 pt-4 text-sm flex items-center gap-2">
+    <div className="px-3 sm:px-6 pt-4 text-sm flex flex-wrap items-center gap-2 min-w-0">
       {breadcrumbs.map((item, index) => (
         <div key={index} className="flex items-center gap-2">
           {index !== 0 && <span className="text-[#C9D6CD]">&gt;</span>}

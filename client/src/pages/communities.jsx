@@ -164,7 +164,10 @@ function Community() {
           </h2>
 
           <div className="relative">
-            <form onSubmit={handleSearch} className="flex gap-2 mb-4">
+            <form
+              onSubmit={handleSearch}
+              className="flex flex-col gap-2 mb-4 sm:flex-row"
+            >
               <input
                 type="text"
                 placeholder="Search by community..."
@@ -175,7 +178,7 @@ function Community() {
 
               <button
                 type="submit"
-                className="bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34]"
+                className="w-full sm:w-auto bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34]"
               >
                 Search
               </button>

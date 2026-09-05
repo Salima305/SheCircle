@@ -66,9 +66,9 @@ function ReceivedRequests({ communityId, onUpdate }) {
           {pendingOnly.map((req) => (
             <div
               key={req._id}
-              className="border border-[#C9D6CD] rounded-xl p-5 flex justify-between items-center"
+              className="border border-[#C9D6CD] rounded-xl p-5 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <Wrench className="w-4 h-4 text-[#1F4B43]" />
                   <span className="font-semibold text-[#1A2421]">
@@ -83,11 +83,11 @@ function ReceivedRequests({ communityId, onUpdate }) {
                   <p className="text-sm text-gray-500">{req.message}</p>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                 <button
                   onClick={() => handleRespond(req._id, "accepted")}
                   disabled={processingRequestId !== null}
-                  className="flex items-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex w-full items-center justify-center gap-2 bg-[#1F4B43] text-white px-4 py-2 rounded-lg hover:bg-[#163a34] disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto"
                 >
                   <Check className="w-4 h-4" />
                   {processingRequestId === req._id ? "Processing..." : "Accept"}
@@ -95,7 +95,7 @@ function ReceivedRequests({ communityId, onUpdate }) {
                 <button
                   onClick={() => handleRespond(req._id, "declined")}
                   disabled={processingRequestId !== null}
-                  className="flex items-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex w-full items-center justify-center gap-2 bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 disabled:opacity-60 disabled:cursor-not-allowed sm:w-auto"
                 >
                   <X className="w-4 h-4" />
                   {processingRequestId === req._id

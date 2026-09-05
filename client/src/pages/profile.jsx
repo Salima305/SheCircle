@@ -41,9 +41,11 @@ function Profile() {
             <User className="w-10 h-10 text-[#E8A33D]" />
           </div>
 
-          <p className="mt-4 flex items-center gap-2 text-[#E8A33D] text-sm font-medium">
-            <HeartHandshake className="w-4 h-4" />
-            Welcome to SheCircle, {profile?.name}
+          <p className="mt-4 w-full text-center text-[#E8A33D] text-sm font-medium">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+              <HeartHandshake className="w-4 h-4 shrink-0" />
+              Welcome to SheCircle, {profile?.name}
+            </span>
           </p>
 
           <h2 className="text-3xl font-bold text-[#1A2421] mt-2">
