@@ -55,14 +55,48 @@ const createCommunity = async ({ name, area, description, adminId }) => {
   return community;
 };
 
-const searchCommunities = async (search) => {
+const searchCommunities = async (search, userId) => {
   const communities = await Community.find({
     $or: [
       { name: { $regex: search, $options: "i" } },
       { area: { $regex: search, $options: "i" } },
     ],
   });
-  return communities;
+
+  const user = await User.findById(userId).select("communityIds");
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const communityIds = communities.map((community) => community._id);
+
+  const pendingRequests = await JoinRequest.find({
+    userId,
+    communityId: { $in: communityIds },
+    status: "pending",
+  }).select("communityId");
+
+  const pendingCommunityIds = new Set(
+    pendingRequests.map((request) => request.communityId.toString()),
+  );
+
+  return communities.map((community) => {
+    const communityId = community._id.toString();
+
+    let joinStatus = "none";
+
+    if (user.communityIds.some((id) => id.toString() === communityId)) {
+      joinStatus = "joined";
+    } else if (pendingCommunityIds.has(communityId)) {
+      joinStatus = "pending";
+    }
+
+    return {
+      ...community.toObject(),
+      joinStatus,
+    };
+  });
 };
 
 const sendJoinRequest = async (userId, communityId) => {

@@ -28,6 +28,7 @@ const searchCommunities = async (req, res) => {
   try {
     const communities = await communityService.searchCommunities(
       req.query.search,
+      req.user.userId,
     );
     res.status(200).json({
       success: true,
