@@ -73,9 +73,23 @@ function Community() {
         communityId: id,
       });
 
-      setMessage("Join request sent!");
+      setResults((previous) =>
+        previous.map((community) =>
+          community._id === id
+            ? { ...community, joinStatus: "pending" }
+            : community,
+        ),
+      );
 
-      fetchJoinedCommunities();
+      setAreaSuggestions((previous) =>
+        previous.map((community) =>
+          community._id === id
+            ? { ...community, joinStatus: "pending" }
+            : community,
+        ),
+      );
+
+      setMessage("Join request sent!");
     } catch (err) {
       setMessage(err.response?.data?.message || "Failed to send request.");
     }
@@ -83,6 +97,21 @@ function Community() {
     setTimeout(() => {
       setMessage("");
     }, 3000);
+  };
+
+  const getJoinStatusLabel = (status) => {
+    if (status === "pending") {
+      return "Request Sent";
+    }
+
+    if (status === "joined") {
+      return "Joined";
+    }
+
+    return "Request to Join";
+  };
+  const isJoinActionDisabled = (status) => {
+    return status === "pending" || status === "joined";
   };
 
   return (
@@ -151,28 +180,50 @@ function Community() {
                 Search
               </button>
             </form>
-
             {areaSuggestions.length > 0 && (
               <div className="absolute left-0 right-[90px] top-[44px] bg-white border border-[#C9D6CD] rounded-lg shadow-lg z-20 overflow-hidden">
                 {areaSuggestions.map((community) => (
-                  <button
+                  <div
                     key={community._id}
-                    type="button"
-                    onClick={() => {
-                      setArea(community.name);
-                      setAreaSuggestions([]);
-                    }}
-                    className="w-full text-left px-4 py-3 hover:bg-[#F3F6F1] border-b border-[#C9D6CD] last:border-b-0"
+                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F3F6F1] border-b border-[#C9D6CD] last:border-b-0"
                   >
-                    <p className="font-medium text-[#1A2421]">
-                      {community.name}
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArea(community.name);
+                        setAreaSuggestions([]);
+                      }}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <p className="font-medium text-[#1A2421] truncate">
+                        {community.name}
+                      </p>
 
-                    <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
-                      <MapPin className="w-4 h-4 text-[#1F4B43]" />
-                      {community.area}
-                    </p>
-                  </button>
+                      <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+                        <MapPin className="w-4 h-4 text-[#1F4B43]" />
+                        {community.area}
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!isJoinActionDisabled(community.joinStatus)) {
+                          handleJoinRequest(community._id);
+                        }
+                      }}
+                      disabled={isJoinActionDisabled(community.joinStatus)}
+                      className={`shrink-0 min-w-[180px] rounded-xl border px-5 py-2.5 text-sm font-medium transition ${
+                        community.joinStatus === "joined"
+                          ? "border-green-300 bg-green-50 text-green-600 cursor-default"
+                          : community.joinStatus === "pending"
+                            ? "border-gray-300 bg-gray-50 text-gray-500 cursor-default"
+                            : "border-[#E8A33D] bg-orange-50 text-[#E8A33D] hover:bg-orange-100"
+                      }`}
+                    >
+                      {getJoinStatusLabel(community.joinStatus)}
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
@@ -203,10 +254,22 @@ function Community() {
                   </div>
 
                   <button
-                    onClick={() => handleJoinRequest(community._id)}
-                    className="text-[#E8A33D] font-medium hover:underline"
+                    type="button"
+                    onClick={() => {
+                      if (!isJoinActionDisabled(community.joinStatus)) {
+                        handleJoinRequest(community._id);
+                      }
+                    }}
+                    disabled={isJoinActionDisabled(community.joinStatus)}
+                    className={`shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition ${
+                      community.joinStatus === "joined"
+                        ? "border-green-300 bg-green-50 text-green-600 cursor-default"
+                        : community.joinStatus === "pending"
+                          ? "border-gray-300 bg-gray-50 text-gray-500 cursor-default"
+                          : "border-[#E8A33D] bg-orange-50 text-[#E8A33D] hover:bg-orange-100"
+                    }`}
                   >
-                    Request to Join
+                    {getJoinStatusLabel(community.joinStatus)}
                   </button>
                 </div>
               ))
