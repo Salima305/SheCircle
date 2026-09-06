@@ -15,6 +15,7 @@ function startChitFundSweep() {
 
       if (round && !round.revealed && round.endDate <= today) {
         round.readyToReveal = true;
+        await fund.save();
       }
     }
   });
