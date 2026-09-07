@@ -93,6 +93,15 @@ const pickRoundWinner = async (fundId) => {
   }
 
   const round = fund.rounds[fund.currentRoundIndex];
+
+  if (!round) {
+    throw new Error("Current round not found.");
+  }
+
+  if (!round.readyToReveal) {
+    throw new Error("This round is not ready to reveal yet.");
+  }
+
   const currentRoundNumber = fund.currentRoundIndex + 1;
 
   const allPaid = fund.members.every((member) =>
@@ -107,7 +116,6 @@ const pickRoundWinner = async (fundId) => {
       "All members must complete their contribution before revealing winner.",
     );
   }
-
   const eligible = fund.members.filter((m) => m.hasWon === false);
   if (eligible.length === 0) {
     throw new Error("All members have already won this cycle.");
@@ -252,6 +260,7 @@ const getCycleStatus = async (fundId) => {
     status: fund.status,
     paymentDueDate: currentRound?.paymentDueDate || null,
     rounds,
+    readyToReveal: currentRound?.readyToReveal || false,
   };
 };
 

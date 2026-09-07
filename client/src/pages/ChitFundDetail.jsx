@@ -274,7 +274,8 @@ function ChitFundDetail() {
                       </span>
 
                       {fundDetails.status !== "completed" &&
-                        member.userId === currentUserId &&
+                        member.userId?.toString() ===
+                          currentUserId?.toString() &&
                         !currentPayment && (
                           <button
                             onClick={() => handlePayment(member.userId)}
@@ -304,6 +305,7 @@ function ChitFundDetail() {
         {communityRole === "admin" &&
           hasReachedMaxMembers &&
           allPaid &&
+          fundDetails.readyToReveal &&
           fundDetails.status !== "completed" && (
             <div className="mt-6 flex justify-end">
               {fundDetails.status === "completed" ? (
